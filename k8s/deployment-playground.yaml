@@ -1,0 +1,39 @@
+# Only 1 replica by default -- this is a demo/exploration UI, not a
+# high-throughput service, so it doesn't need the same redundancy or
+# autoscaling as the API. Bump `replicas` if you expect many concurrent
+# demo users.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weather-playground
+  namespace: weather-ml
+  labels:
+    app: weather-playground
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: weather-playground
+  template:
+    metadata:
+      labels:
+        app: weather-playground
+    spec:
+      containers:
+        - name: weather-playground
+          image: ghcr.io/YOUR_GITHUB_USERNAME/weather-forecast-ml-playground:latest
+          ports:
+            - containerPort: 8501
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: 8501
+            initialDelaySeconds: 10
+            periodSeconds: 15

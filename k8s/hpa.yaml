@@ -1,0 +1,25 @@
+# WHY AN HPA: Fixed replica counts are either wasteful (over-provisioned
+# for average load) or fragile (under-provisioned for peak load). The
+# HPA watches CPU utilization and scales the Deployment between 2 and 6
+# pods automatically, which is exactly the kind of "handle traffic
+# spikes without a human paged at 2am" behavior expected of a
+# production ML serving layer.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: weather-api-hpa
+  namespace: weather-ml
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: weather-api
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

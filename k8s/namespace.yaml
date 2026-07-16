@@ -1,0 +1,8 @@
+# Isolates all platform resources under one namespace -- makes RBAC,
+# resource quotas, and `kubectl -n weather-ml get all` trivial, and
+# means this app can never accidentally collide with names in other
+# apps sharing the same cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: weather-ml

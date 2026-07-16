@@ -1,0 +1,11 @@
+# Non-secret config, decoupled from the image so you can change it
+# without rebuilding/pushing a new container image -- just
+# `kubectl apply` this file and roll the deployment.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: weather-config
+  namespace: weather-ml
+data:
+  LOG_LEVEL: "info"
+  MODEL_VERSION_LABEL: "v1-baseline"

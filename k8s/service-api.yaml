@@ -1,0 +1,16 @@
+# ClusterIP service -- stable internal DNS name (weather-api.weather-ml.svc)
+# that load-balances across all healthy (ready) API pods. Exposed
+# externally via the Ingress (ingress.yaml), not directly, which keeps
+# the actual pod IPs and ports as an internal implementation detail.
+apiVersion: v1
+kind: Service
+metadata:
+  name: weather-api
+  namespace: weather-ml
+spec:
+  selector:
+    app: weather-api
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: ClusterIP

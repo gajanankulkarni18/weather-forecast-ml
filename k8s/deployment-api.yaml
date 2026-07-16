@@ -1,0 +1,62 @@
+# deployment-api.yaml
+# ====================
+# WHY 2 REPLICAS BY DEFAULT: A single pod is a single point of failure --
+# if it crashes or its node is drained for maintenance, traffic drops to
+# zero. 2 replicas means Kubernetes can lose one and still serve traffic
+# while a replacement spins up. The HPA (hpa.yaml) scales this further
+# under real load.
+# WHY livenessProbe != readinessProbe: see the docstring in
+# src/serving/app.py for the full reasoning -- liveness restarts a stuck
+# pod, readiness controls whether traffic is routed to it right now.
+# WHY resource requests/limits: without them, one noisy pod can starve
+# every other pod on the node ("noisy neighbor"). Requests guarantee a
+# floor; limits prevent a runaway process from taking down the node.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weather-api
+  namespace: weather-ml
+  labels:
+    app: weather-api
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0   # never drop below current capacity during a deploy
+  selector:
+    matchLabels:
+      app: weather-api
+  template:
+    metadata:
+      labels:
+        app: weather-api
+    spec:
+      containers:
+        - name: weather-api
+          image: ghcr.io/YOUR_GITHUB_USERNAME/weather-forecast-ml-api:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: weather-config
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10

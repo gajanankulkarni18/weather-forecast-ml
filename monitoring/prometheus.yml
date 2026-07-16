@@ -1,0 +1,11 @@
+# Minimal Prometheus config: scrapes the FastAPI service's auto-exposed
+# /metrics endpoint (from prometheus-fastapi-instrumentator) every 10s.
+# Point a self-hosted Grafana at this Prometheus as a next step to get
+# dashboards (request rate, p50/p95/p99 latency, error rate).
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: "weather-api"
+    static_configs:
+      - targets: ["api:8000"]
