@@ -2,11 +2,9 @@
 
 A **production-grade, end-to-end ML platform** that predicts next-day maximum
 temperature for any city, built entirely with **open-source tooling**.
-It is deliberately structured the way a Staff Engineer would structure a
-real ML platform at a MAANG-style company: clean separation of concerns,
+It is deliberately structured clean separation of concerns,
 reproducible pipelines, containerized services, orchestrated deployment,
-and automated CI/CD — but using a *simple, explainable* model so you can
-actually read and reason about every line.
+and automated CI/CD
 
 > Swap the data source / target column and this same skeleton becomes a
 > churn predictor, fraud detector, demand forecaster, etc. The use case
